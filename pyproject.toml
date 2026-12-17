@@ -1,0 +1,31 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "structural-credit-rmt"
+version = "0.1.0"
+description = "C++20 / Eigen3 / OpenMP / RMT structural credit risk engine with zero-copy nanobind Python bindings"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+research = [
+  "statsmodels>=0.14",
+  "pytest>=8.0",
+]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["python/structural_credit"]
+cmake.build-type = "Release"
+cmake.define = { CREDIT_BUILD_TESTS = "OFF", CREDIT_BUILD_BENCHMARKS = "OFF", CREDIT_BUILD_PYTHON = "ON" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dylib
+*.dll
+*.pyd
+*.egg-info/
+dist/
+build_wheel/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / Editors
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/

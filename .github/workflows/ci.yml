@@ -1,0 +1,67 @@
+name: C++20 & Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  release-and-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install C++ dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libeigen3-dev libomp-dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create venv and install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install nanobind scikit-build-core numpy scipy pandas statsmodels pytest
+
+      - name: Configure and build Release (C++ tests + benchmarks + nanobind)
+        run: |
+          cmake -S . -B build-release -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPython_EXECUTABLE="$PWD/.venv/bin/python" \
+            -DCREDIT_ENABLE_OPENMP=ON \
+            -DCREDIT_NATIVE_ARCH=OFF
+          cmake --build build-release
+
+      - name: Run C++ Catch2 test suite
+        run: ctest --test-dir build-release --output-on-failure
+
+      - name: Install Python extension and run pytest parity & pipeline suite
+        run: |
+          .venv/bin/pip install --no-build-isolation --no-deps .
+          .venv/bin/pytest -v
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install C++ dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libeigen3-dev libomp-dev
+
+      - name: Configure and build Debug with ASan + UBSan
+        run: |
+          cmake -S . -B build-asan -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCREDIT_ENABLE_SANITIZERS=ON \
+            -DCREDIT_BUILD_PYTHON=OFF \
+            -DCREDIT_BUILD_BENCHMARKS=OFF
+          cmake --build build-asan
+
+      - name: Run C++ tests under ASan + UBSan
+        run: ctest --test-dir build-asan --output-on-failure
